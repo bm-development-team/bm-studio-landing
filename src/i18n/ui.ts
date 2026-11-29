@@ -235,8 +235,8 @@ export const ui: Record<Lang, Dictionary> = {
     contact: {
       heading: 'Готовы начать?',
       description: 'Заполните короткий бриф — и мы подготовим персональное предложение в течение одного рабочего дня.',
-      phone: '+7 (777) 726 26 20',
-      email: 'bmstudio@bmstudio.kz',
+      phone: '+7 (771) 905 06 07',
+      email: 'katiev2802@icloud.com',
       stepWord: 'Шаг',
       ofWord: 'из',
       stepNav: ['Направление', 'Тип проекта', 'Бюджет', 'Сроки', 'Контакты'],
@@ -434,8 +434,8 @@ export const ui: Record<Lang, Dictionary> = {
     contact: {
       heading: 'Ready to start?',
       description: 'Fill in a short brief — and we will prepare a tailored proposal within one business day.',
-      phone: '+7 (777) 726 26 20',
-      email: 'bmstudio@bmstudio.kz',
+      phone: '+7 (771) 905 06 07',
+      email: 'katiev2802@icloud.com',
       stepWord: 'Step',
       ofWord: 'of',
       stepNav: ['Direction', 'Project type', 'Budget', 'Timeline', 'Contacts'],
@@ -633,8 +633,8 @@ export const ui: Record<Lang, Dictionary> = {
     contact: {
       heading: 'Бастауға дайынсыз ба?',
       description: 'Қысқа бриф толтырыңыз — біз бір жұмыс күні ішінде жеке ұсыныс дайындаймыз.',
-      phone: '+7 (777) 726 26 20',
-      email: 'bmstudio@bmstudio.kz',
+      phone: '+7 (771) 905 06 07',
+      email: 'katiev2802@icloud.com',
       stepWord: 'Қадам',
       ofWord: '/',
       stepNav: ['Бағыт', 'Жоба түрі', 'Бюджет', 'Мерзім', 'Байланыс'],

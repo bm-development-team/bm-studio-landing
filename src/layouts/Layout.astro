@@ -45,6 +45,11 @@ const altLocales = allLangs
     .filter((code) => code !== lang)
     .map((code) => ogLocaleMap[code]);
 const siteName = "BM Studio";
+
+// Search-engine ownership codes (Google Search Console, Yandex Webmaster). Set at build time:
+// PUBLIC_GOOGLE_SITE_VERIFICATION / PUBLIC_YANDEX_VERIFICATION. The tags are left out until a code exists.
+const googleVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
+const yandexVerification = import.meta.env.PUBLIC_YANDEX_VERIFICATION;
 ---
 
 <!doctype html>
@@ -68,6 +73,8 @@ const siteName = "BM Studio";
         <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
         <meta name="googlebot" content="index, follow" />
         <meta name="author" content="BM Studio" />
+        {googleVerification && <meta name="google-site-verification" content={googleVerification} />}
+        {yandexVerification && <meta name="yandex-verification" content={yandexVerification} />}
 
         <!-- hreflang alternates -->
         {

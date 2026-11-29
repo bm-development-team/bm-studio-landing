@@ -104,8 +104,11 @@ test.describe('Home page — structure', () => {
 
   test('footer: phone as headline, email, socials', async ({ page }) => {
     const footer = page.locator('footer');
-    await expect(footer.getByRole('link', { name: '+7 777 726 26 20' })).toBeVisible();
-    await expect(footer.getByText('bmstudio@bmstudio.kz')).toBeVisible();
+    const phone = footer.getByRole('link', { name: '+7 771 905 06 07' });
+    await expect(phone).toBeVisible();
+    await expect(phone).toHaveAttribute('href', 'tel:+77719050607');
+    await expect(footer.getByRole('link', { name: 'katiev2802@icloud.com' })).toHaveAttribute('href', 'mailto:katiev2802@icloud.com');
+    await expect(footer.getByRole('link', { name: 'whatsapp' })).toHaveAttribute('href', 'https://wa.me/77719050607');
     for (const s of ['telegram', 'whatsapp', 'instagram']) {
       await expect(footer.getByRole('link', { name: s })).toBeVisible();
     }

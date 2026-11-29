@@ -23,6 +23,28 @@ test.describe('SEO and GEO', () => {
     await expect(visible.first()).toHaveText(faq.mainEntity[0].name);
   });
 
+  test('JSON-LD: portfolio lists every visible case with its link and screenshot', async ({ page }) => {
+    await page.goto('/');
+    const raw = await page.locator('script[type="application/ld+json"]').textContent();
+    const graph = JSON.parse(raw ?? '{}')['@graph'] as Array<Record<string, unknown>>;
+    const list = graph.find((n) => n['@type'] === 'ItemList') as {
+      itemListElement: Array<{ position: number; item: { '@type': string; name: string; url?: string; image: string; creator: { '@id': string } } }>;
+    };
+    expect(list).toBeTruthy();
+    const visible = await page.locator('#cases [data-case] h3').allTextContents();
+    expect(list.itemListElement.map((e) => e.item.name)).toEqual(visible);
+    expect(list.itemListElement.map((e) => e.position)).toEqual(visible.map((_, i) => i + 1));
+    for (const { item } of list.itemListElement) {
+      expect(item.image).toMatch(/^https?:\/\/.+\/assets\/cases\/.+\.webp$/);
+      expect(item.creator['@id']).toMatch(/#organization$/);
+    }
+    const reemax = list.itemListElement.find((e) => e.item.name === 'REEMAX');
+    expect(reemax?.item.url).toBe('https://reemax.kz');
+    const org = graph.find((n) => n['@type'] === 'Organization') as { telephone: string; email: string };
+    expect(org.telephone).toBe('+77719050607');
+    expect(org.email).toBe('katiev2802@icloud.com');
+  });
+
   test('FAQ answers open and close', async ({ page }) => {
     await page.goto('/');
     const second = page.locator('#faq details').nth(1);
