@@ -46,10 +46,11 @@ const altLocales = allLangs
     .map((code) => ogLocaleMap[code]);
 const siteName = "BM Studio";
 
-// Search-engine ownership codes (Google Search Console, Yandex Webmaster). Set at build time:
-// PUBLIC_GOOGLE_SITE_VERIFICATION / PUBLIC_YANDEX_VERIFICATION. The tags are left out until a code exists.
-const googleVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
-const yandexVerification = import.meta.env.PUBLIC_YANDEX_VERIFICATION;
+// Search-engine ownership codes (Google Search Console, Yandex Webmaster) for bm-studio-kz.web.app.
+// They are public by design (they sit in the page head) and must stay, or the property loses verification.
+// PUBLIC_GOOGLE_SITE_VERIFICATION / PUBLIC_YANDEX_VERIFICATION override them for another host.
+const googleVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION ?? 'X8mSOUOD_vWNjI3QhvOkiKwZLMmxZlD114Cj4wQ6EcQ';
+const yandexVerification: string | undefined = import.meta.env.PUBLIC_YANDEX_VERIFICATION;
 ---
 
 <!doctype html>
