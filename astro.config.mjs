@@ -6,7 +6,7 @@ import sitemap from "@astrojs/sitemap";
 
 // Real domain — used for sitemap, canonical, og:url.
 // Override per-environment with the SITE_URL env var (set it in Vercel → Settings → Environment Variables).
-const SITE = process.env.SITE_URL || "https://bm-studio-landing.web.app";
+const SITE = process.env.SITE_URL || "https://bm-studio-kz.web.app";
 
 // https://astro.build/config
 export default defineConfig({
