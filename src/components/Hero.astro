@@ -36,7 +36,7 @@ const h = t.hero;
 </section>
 
 <script>
-  // load three.js only after first paint, and only if WebGL is there
+  // load three.js only after the page has loaded, and only if WebGL is there
   const card = document.querySelector<HTMLElement>('[data-hero-card]');
   const hasGL = (() => {
     try {
@@ -54,7 +54,12 @@ const h = t.hero;
           // the card still reads fine without the scene
           card.dataset.heroError = err instanceof Error ? err.message : 'failed';
         });
-    if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 1200 });
-    else setTimeout(start, 300);
+    // wait for the page to finish loading, then an idle moment, so the scene never competes with first paint
+    const whenIdle = (): void => {
+      if ('requestIdleCallback' in window) requestIdleCallback(start, { timeout: 2000 });
+      else setTimeout(start, 300);
+    };
+    if (document.readyState === 'complete') whenIdle();
+    else window.addEventListener('load', whenIdle, { once: true });
   }
 </script>

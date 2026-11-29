@@ -14,7 +14,7 @@ const { lang, basePath = '/', label } = Astro.props;
 <div class="relative" data-lang-switcher>
   <button
     type="button"
-    aria-label={label}
+    aria-label={`${lang.toUpperCase()} — ${label}`}
     aria-haspopup="true"
     aria-expanded="false"
     class="pill gap-1 bg-white px-3.5 text-ink hover:bg-paper-deep"

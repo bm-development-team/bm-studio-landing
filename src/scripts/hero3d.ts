@@ -3,6 +3,8 @@
  * The letters wobble when pushed but settle back upright so they stay readable.
  * Bodies are pulled toward the centre, push each other apart and scatter away from the pointer.
  * Tiny hand-rolled physics (spheres + springs) — no physics engine, ~40 bodies.
+ * Phones get a lighter build: standard instead of physical (clearcoat) shading, no MSAA, lower pixel ratio;
+ * shaders compile asynchronously before the first frame so the main thread is not blocked.
  */
 import {
   CapsuleGeometry,
@@ -12,7 +14,9 @@ import {
   InstancedMesh,
   Mesh,
   Matrix4,
+  type Material,
   MeshPhysicalMaterial,
+  MeshStandardMaterial,
   NeutralToneMapping,
   PerspectiveCamera,
   PMREMGenerator,
@@ -52,6 +56,15 @@ const DAMPING = 0.9;
 const POINTER_RADIUS = 2.6;
 const POINTER_FORCE = 70;
 
+type Tone = (typeof PALETTE)[keyof typeof PALETTE];
+
+/** glossy clearcoat on larger screens; plain PBR on phones, where the physical shader costs too much */
+function makeMaterial(tone: Tone, lite: boolean): Material {
+  return lite
+    ? new MeshStandardMaterial({ color: new Color(tone.color), roughness: tone.roughness * 0.85 })
+    : new MeshPhysicalMaterial({ color: new Color(tone.color), roughness: tone.roughness, clearcoat: tone.clearcoat, clearcoatRoughness: 0.2 });
+}
+
 function makeLetter(font: Font, char: string): BufferGeometry {
   const geo = new TextGeometry(char, {
     font,
@@ -81,8 +94,9 @@ export function mountHero(card: HTMLElement): () => void {
   canvas.setAttribute('aria-hidden', 'true');
   card.prepend(canvas);
 
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+  const small = window.matchMedia('(max-width: 767px)').matches;
+  const renderer = new WebGLRenderer({ canvas, antialias: !small, alpha: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, small ? 1.5 : 1.75));
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = 1;
@@ -98,7 +112,6 @@ export function mountHero(card: HTMLElement): () => void {
   const camera = new PerspectiveCamera(32, 1, 0.1, 100);
   camera.position.set(0, 0, 18);
 
-  const small = window.matchMedia('(max-width: 767px)').matches;
   const count = small ? 34 : 64;
   const geos = makeGeometries();
   const tones = Object.values(PALETTE);
@@ -108,12 +121,7 @@ export function mountHero(card: HTMLElement): () => void {
   const perMesh = Math.ceil(count / (geos.length * tones.length)) + 1;
   geos.forEach(({ geo }) =>
     tones.forEach((tone) => {
-      const mat = new MeshPhysicalMaterial({
-        color: new Color(tone.color),
-        roughness: tone.roughness,
-        clearcoat: tone.clearcoat,
-        clearcoatRoughness: 0.2,
-      });
+      const mat = makeMaterial(tone, small);
       const mesh = new InstancedMesh(geo, mat, perMesh);
       mesh.count = 0;
       scene.add(mesh);
@@ -150,9 +158,7 @@ export function mountHero(card: HTMLElement): () => void {
   // the studio's initials join the pile: B and M, one pair on phones, two on larger screens
   const font = new Font(bmGlyphs as unknown as FontData);
   const letterGeos = { B: makeLetter(font, 'B'), M: makeLetter(font, 'M') };
-  const letterMats = tones.map(
-    (tone) => new MeshPhysicalMaterial({ color: new Color(tone.color), roughness: tone.roughness, clearcoat: tone.clearcoat, clearcoatRoughness: 0.2 }),
-  );
+  const letterMats = tones.map((tone) => makeMaterial(tone, small));
   const letters: { char: 'B' | 'M'; tone: number }[] = small
     ? [{ char: 'B', tone: 0 }, { char: 'M', tone: 1 }]
     : [{ char: 'B', tone: 0 }, { char: 'M', tone: 1 }, { char: 'B', tone: 2 }, { char: 'M', tone: 0 }];
@@ -315,21 +321,32 @@ export function mountHero(card: HTMLElement): () => void {
     raf = visible ? requestAnimationFrame(frame) : 0;
   };
 
-  if (reduce) {
-    for (let i = 0; i < 600; i++) step(1 / 60);
-    write();
-    renderer.render(scene, camera);
-  } else {
-    const io = new IntersectionObserver(([e]) => {
-      visible = e.isIntersecting && !document.hidden;
-      if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
-    });
-    io.observe(card);
-    raf = requestAnimationFrame(frame);
-  }
-  card.classList.add('is-ready');
+  let disposed = false;
+  let io: IntersectionObserver | undefined;
+  const begin = (): void => {
+    if (disposed) return;
+    if (reduce) {
+      for (let i = 0; i < 600; i++) step(1 / 60);
+      write();
+      renderer.render(scene, camera);
+    } else {
+      io = new IntersectionObserver(([e]) => {
+        visible = e.isIntersecting && !document.hidden;
+        if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+      });
+      io.observe(card);
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+    card.classList.add('is-ready');
+  };
+  // compile shaders off the main thread where the browser allows it (KHR_parallel_shader_compile);
+  // if that fails, the first render compiles them synchronously as before
+  renderer.compileAsync(scene, camera).then(begin, begin);
 
   return () => {
+    disposed = true;
+    io?.disconnect();
     cancelAnimationFrame(raf);
     ro.disconnect();
     card.removeEventListener('pointermove', onMove);
