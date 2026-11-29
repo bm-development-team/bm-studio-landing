@@ -13,7 +13,8 @@
     "test": "playwright test",
     "test:ui": "playwright test --ui",
     "test:report": "playwright show-report",
-    "deploy:firebase": "astro build && firebase deploy --only hosting"
+    "deploy:firebase": "astro build && firebase deploy --only hosting && node scripts/indexnow.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.49.0",
