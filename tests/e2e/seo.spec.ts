@@ -45,6 +45,15 @@ test.describe('SEO and GEO', () => {
     expect(org.email).toBe('katiev2802@icloud.com');
   });
 
+  test('analytics: GA4 tag is in the page and stays off outside the production host', async ({ page }) => {
+    await page.goto('/');
+    const html = await page.content();
+    expect(html).toContain('G-G8DKXEZC1S');
+    const host = new URL(page.url()).hostname;
+    const gtag = await page.evaluate(() => typeof (window as unknown as { gtag?: unknown }).gtag);
+    expect(gtag).toBe(host === 'bm-studio-kz.web.app' ? 'function' : 'undefined');
+  });
+
   test('FAQ answers open and close', async ({ page }) => {
     await page.goto('/');
     const second = page.locator('#faq details').nth(1);

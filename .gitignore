@@ -32,3 +32,6 @@ pnpm-debug.log*
 
 # firebase deploy cache
 .firebase/
+
+# vercel cli link
+.vercel

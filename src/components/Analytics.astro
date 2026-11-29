@@ -1,0 +1,76 @@
+---
+/**
+ * Google Analytics 4 (property "bm-studio-kz.web.app", account BM Studio).
+ * The gtag library loads after the page has finished loading, so it never costs first paint;
+ * commands queued before that are replayed once it arrives.
+ * Off on localhost and preview hosts, so tests and dev runs do not pollute the numbers.
+ *
+ * Events on top of page views:
+ *  - generate_lead: the brief form is submitted
+ *  - contact_click {method: phone|email|whatsapp|telegram|instagram}
+ *  - case_click {case, target: site|store}
+ */
+const gaId = import.meta.env.PUBLIC_GA_ID ?? 'G-G8DKXEZC1S';
+const host = new URL(Astro.site ?? 'https://bm-studio-kz.web.app').hostname;
+---
+
+<script is:inline define:vars={{ gaId, host }}>
+  (function () {
+    if (location.hostname !== host) return;
+    window.dataLayer = window.dataLayer || [];
+    function gtag() {
+      window.dataLayer.push(arguments);
+    }
+    window.gtag = gtag;
+    gtag('js', new Date());
+    gtag('config', gaId);
+
+    function load() {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
+      document.head.appendChild(s);
+    }
+    function whenIdle() {
+      if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 3000 });
+      else setTimeout(load, 1000);
+    }
+    if (document.readyState === 'complete') whenIdle();
+    else window.addEventListener('load', whenIdle, { once: true });
+
+    var methods = [
+      [/^tel:/, 'phone'],
+      [/^mailto:/, 'email'],
+      [/wa\.me|whatsapp/, 'whatsapp'],
+      [/t\.me|telegram/, 'telegram'],
+      [/instagram\.com/, 'instagram'],
+    ];
+    document.addEventListener('click', function (e) {
+      var a = e.target instanceof Element ? e.target.closest('a[href]') : null;
+      if (!a) return;
+      var href = a.getAttribute('href') || '';
+      var card = a.closest('[data-case]');
+      if (card && /^https?:/.test(href)) {
+        var title = card.querySelector('h3');
+        gtag('event', 'case_click', {
+          case: title ? title.textContent.trim() : '',
+          target: /apps\.apple\.com|play\.google\.com/.test(href) ? 'store' : 'site',
+        });
+        return;
+      }
+      for (var i = 0; i < methods.length; i++) {
+        if (methods[i][0].test(href)) {
+          gtag('event', 'contact_click', { method: methods[i][1] });
+          return;
+        }
+      }
+    });
+    document.addEventListener(
+      'submit',
+      function (e) {
+        if (e.target instanceof Element && e.target.matches('[data-brief]')) gtag('event', 'generate_lead', { form: 'brief' });
+      },
+      true,
+    );
+  })();
+</script>

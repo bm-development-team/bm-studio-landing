@@ -1,6 +1,7 @@
 ---
 import "@fontsource-variable/inter-tight";
 import "../styles/global.css";
+import Analytics from "../components/Analytics.astro";
 import { defaultLang, type Lang } from "../i18n/ui";
 import { localizePath, allLangs } from "../i18n/utils";
 
@@ -76,6 +77,7 @@ const yandexVerification: string | undefined = import.meta.env.PUBLIC_YANDEX_VER
         <meta name="author" content="BM Studio" />
         {googleVerification && <meta name="google-site-verification" content={googleVerification} />}
         {yandexVerification && <meta name="yandex-verification" content={yandexVerification} />}
+        <Analytics />
 
         <!-- hreflang alternates -->
         {

@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/(.*)", "destination": "https://bm-studio-kz.web.app/$1", "permanent": true }
+  ]
+}
