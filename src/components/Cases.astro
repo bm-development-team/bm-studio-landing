@@ -2,6 +2,7 @@
 import { type Lang } from '../i18n/ui';
 import { useTranslations } from '../i18n/utils';
 import CaseMedia from './CaseMedia.astro';
+import { cases } from '../data/cases';
 
 interface Props {
   lang: Lang;
@@ -20,28 +21,37 @@ const t = useTranslations(lang);
     </div>
 
     <div class="mt-10 grid gap-x-3 gap-y-12 md:mt-14 md:grid-cols-2">
-      {t.cases.items.map((item, i) => {
-        const Tag = item.url ? 'a' : 'div';
-        const linkProps = item.url ? { href: item.url, target: '_blank', rel: 'noopener' } : {};
+      {cases.map((item, i) => {
+        const copy = t.cases.items[item.slug];
+        const href = item.url ?? item.store;
+        const Tag = href ? 'a' : 'div';
+        const linkProps = href ? { href, target: '_blank', rel: 'noopener', tabindex: -1 } : {};
         return (
-          <article data-case data-case-kind={item.kind} data-reveal style={`--reveal-delay: ${(i % 2) * 110}ms`} class="work-card group">
-            <Tag {...linkProps} data-view class="card block aspect-[4/3] overflow-hidden" tabindex={item.url ? -1 : undefined}>
-              <CaseMedia item={item} />
+          <article data-case data-case-kind={item.media.kind} data-reveal style={`--reveal-delay: ${(i % 2) * 110}ms`} class="work-card group">
+            <Tag {...linkProps} data-view class="card block aspect-[4/3] overflow-hidden">
+              <CaseMedia media={item.media} alt={copy.imageAlt} />
             </Tag>
             <div class="mt-5 flex flex-wrap items-center gap-2 px-1">
-              {item.category.split(' · ').map((tag) => (
+              {copy.category.split(' · ').map((tag) => (
                 <span class="t-micro rounded-full bg-white px-3 py-1.5 text-ink/70">{tag}</span>
               ))}
             </div>
-            <div class="mt-3 flex items-start justify-between gap-4 px-1">
+            <div class="mt-3 flex flex-wrap items-start justify-between gap-4 px-1">
               <h3 class="text-[clamp(1.75rem,1.2rem+1.4vw,2.75rem)] font-medium leading-none tracking-[-0.04em] text-ink">{item.title}</h3>
-              {item.url && (
-                <a href={item.url} target="_blank" rel="noopener" class="pill shrink-0 bg-ink text-white hover:bg-accent">
-                  {t.cases.visit} <span aria-hidden="true">↗</span>
-                </a>
-              )}
+              <div class="flex shrink-0 flex-wrap gap-2">
+                {item.url && (
+                  <a href={item.url} target="_blank" rel="noopener" class="pill bg-ink text-white hover:bg-accent">
+                    {t.cases.visit} <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+                {item.store && (
+                  <a href={item.store} target="_blank" rel="noopener" class:list={['pill', item.url ? 'bg-white text-ink hover:bg-accent hover:text-white' : 'bg-ink text-white hover:bg-accent']}>
+                    {t.cases.store} <span aria-hidden="true">↗</span>
+                  </a>
+                )}
+              </div>
             </div>
-            <p class="t-body mt-3 max-w-[52ch] px-1 text-ink/65">{item.text}</p>
+            <p class="t-body mt-3 max-w-[52ch] px-1 text-ink/65">{copy.text}</p>
           </article>
         );
       })}

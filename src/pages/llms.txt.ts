@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { ui, type Dictionary, type Lang } from '../i18n/ui';
 import { localizePath } from '../i18n/utils';
+import { cases as caseList } from '../data/cases';
 
 /**
  * /llms.txt — a plain markdown summary of the studio for AI assistants (llmstxt.org).
@@ -11,7 +12,9 @@ function section(t: Dictionary, lang: Lang, site: URL): string {
   const services = t.services.items.map((s) => `- **${s.phrase}** — ${s.text}`).join('\n');
   const steps = t.process.steps.map((s, i) => `${i + 1}. **${s.title}** (${s.duration}) — ${s.description}`).join('\n');
   const faq = t.faq.items.map((f) => `### ${f.q}\n${f.a}`).join('\n\n');
-  const cases = t.cases.items.map((c) => `- **${c.title}** — ${c.text}`).join('\n');
+  const cases = caseList
+    .map((c) => `- **${c.title}** — ${t.cases.items[c.slug].text}${c.url ? ` (${c.url})` : ''}`)
+    .join('\n');
   return `## ${t.services.heading} (${lang}) — ${url}
 
 ${services}

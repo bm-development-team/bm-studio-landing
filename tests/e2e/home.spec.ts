@@ -50,22 +50,39 @@ test.describe('Home page — structure', () => {
     await expect(section.locator('.sd')).toHaveCount(7);
   });
 
-  test('cases: six portfolio cards with mock previews and live links', async ({ page }) => {
+  test('cases: eight portfolio cards with real screenshots, site and store links', async ({ page }) => {
     const section = page.locator('#cases');
     await expect(section.getByRole('heading', { name: 'Наши работы' })).toBeVisible();
-    await expect(section.locator('[data-case]')).toHaveCount(6);
-    for (const name of ['REEMAX', 'RestApp', 'Nomad Flowers', 'AZV Motors', 'Save Tuba', 'Tazala']) {
+    await expect(section.locator('[data-case]')).toHaveCount(8);
+    const names = ['Livin', 'Shart Rate', 'REEMAX', 'AZV Motors', 'Nomad Flowers', 'Tazala', 'Save Tuba', 'RestApp'];
+    for (const name of names) {
       await expect(section.getByRole('heading', { name, exact: true })).toBeVisible();
     }
+    // sites: browser window + phone screenshot; apps: a fan of three store slides
+    const sites = section.locator('[data-case-kind="site"]');
+    const apps = section.locator('[data-case-kind="app"]');
+    await expect(sites).toHaveCount(4);
+    await expect(apps).toHaveCount(4);
+    for (let i = 0; i < 4; i++) {
+      await expect(sites.nth(i).locator('[data-case-media] img')).toHaveCount(2);
+      await expect(apps.nth(i).locator('[data-case-media] img')).toHaveCount(3);
+    }
+    // every screenshot exists (images are lazy, so ask the server rather than the <img>)
+    const srcs = await section.locator('[data-case-media] img').evaluateAll((imgs) => imgs.map((img) => img.getAttribute('src') ?? ''));
+    for (const src of new Set(srcs)) {
+      expect((await page.request.get(src)).status(), src).toBe(200);
+    }
+
     const visit = section.getByRole('link', { name: /Открыть сайт/ });
-    await expect(visit).toHaveCount(3);
-    await expect(visit.nth(0)).toHaveAttribute('href', 'https://reemax.kz');
-    await expect(visit.nth(1)).toHaveAttribute('href', 'https://nomadflowers.kz');
-    await expect(visit.nth(2)).toHaveAttribute('href', 'https://savetuba.com');
-    for (let i = 0; i < 3; i++) await expect(visit.nth(i)).toHaveAttribute('rel', 'noopener');
-    // sites render a browser mock-up, apps render phones on orange
-    await expect(section.locator('[data-case-kind="site"]')).toHaveCount(3);
-    await expect(section.locator('[data-case-kind="app"]')).toHaveCount(3);
+    await expect(visit).toHaveCount(4);
+    const hrefs = await visit.evaluateAll((els) => els.map((el) => el.getAttribute('href')));
+    expect(hrefs).toEqual(['https://livin.kz', 'https://reemax.kz', 'https://nomadflowers.kz', 'https://savetuba.com']);
+    const store = section.getByRole('link', { name: /App Store/ });
+    await expect(store).toHaveCount(6);
+    for (const link of [...(await visit.all()), ...(await store.all())]) {
+      await expect(link).toHaveAttribute('rel', 'noopener');
+      await expect(link).toHaveAttribute('target', '_blank');
+    }
   });
 
   test('process: heading, 6 steps, first active, sticky panel with per-step scenes', async ({ page }) => {

@@ -128,7 +128,15 @@ body {
 .group:hover .case-phone { transform: translateY(-18%) rotate(0deg); }
 @keyframes case-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
 .case-float { animation: case-float 6s ease-in-out infinite; }
-.group:hover .case-float { transform: scale(1.05) rotate(-2deg); }
+/* app slides: the hero slide in front, two more tucked behind it; they fan out on hover.
+   Positioning uses transform, so [data-parallax] (which writes `translate`) stacks on top. */
+.case-slide { height: 84%; transition: transform 0.9s var(--ease-out); }
+.case-slide-0 { z-index: 3; transform: translate(-50%, -50%); }
+.case-slide-1 { z-index: 2; height: 72%; transform: translate(-122%, -46%) rotate(-7deg); }
+.case-slide-2 { z-index: 1; height: 72%; transform: translate(22%, -46%) rotate(7deg); }
+.group:hover .case-slide-0 { transform: translate(-50%, -53%) scale(1.03); }
+.group:hover .case-slide-1 { transform: translate(-134%, -46%) rotate(-10deg); }
+.group:hover .case-slide-2 { transform: translate(34%, -46%) rotate(10deg); }
 .view-cursor {
   position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none;
   width: 96px; height: 96px; margin: -48px 0 0 -48px; border-radius: 999px;
