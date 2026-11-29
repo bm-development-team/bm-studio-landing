@@ -4,8 +4,8 @@ import type { CaseItem } from '../i18n/ui';
 /**
  * Framed preview of a case, drawn as a neutral mock-up in brand colours
  * (real screenshots fight the page palette — swap back once proper shots exist).
- * Website (has url/imageMobile): a browser window on soft paper, a phone peeking from the bottom.
- * App: two phones floating on brand orange.
+ * Website (kind 'site'): a browser window on soft paper, a phone peeking from the bottom.
+ * App (kind 'app'): two phones floating on brand orange.
  * Parallax on hover comes from .case-* rules in global.css.
  */
 interface Props {
@@ -14,7 +14,7 @@ interface Props {
   compact?: boolean;
 }
 const { item, compact = false } = Astro.props;
-const isSite = Boolean(item.imageMobile);
+const isSite = item.kind === 'site';
 ---
 
 {isSite ? (

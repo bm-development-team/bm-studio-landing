@@ -18,8 +18,11 @@ export interface CaseItem {
   title: string;
   category: string;
   text: string;
-  image: string;
+  /** which mock-up CaseMedia draws: a browser window for sites, two phones for apps */
+  kind: 'site' | 'app';
   imageAlt: string;
+  /** real screenshot, kept for when previews switch back from mock-ups */
+  image?: string;
   /** optional second (phone) screenshot */
   imageMobile?: string;
   url?: string;
@@ -165,6 +168,7 @@ export const ui: Record<Lang, Dictionary> = {
       items: [
         {
           title: 'REEMAX',
+          kind: 'site',
           category: 'Сайт-каталог · B2B',
           text: 'Сайт казахстанского производителя рабочих перчаток: каталог из 28 моделей с подбором по условиям работы, сертификаты и запрос прайса в один клик. Одинаково удобен с телефона и с компьютера.',
           image: '/assets/cases/reemax-desktop.jpg',
@@ -174,10 +178,41 @@ export const ui: Record<Lang, Dictionary> = {
         },
         {
           title: 'RestApp',
+          kind: 'app',
           category: 'Мобильное приложение · UX/UI',
           text: 'Единая платформа для сервиса и отдыха: рестораны, отели и услуги в одном приложении. Спроектировали интерфейс и визуальный стиль — от экрана запуска до входа и регистрации.',
           image: '/assets/cases/restapp-phones.png',
           imageAlt: 'Экраны приложения RestApp',
+        },
+        {
+          title: 'Nomad Flowers',
+          kind: 'site',
+          category: 'Оптовая витрина · B2B',
+          text: 'Оптовые поставки свежих цветов для флористов и магазинов: каталог под город, резерв корзины и накладные с фиксированной ценой. Плюс админка для пяти городов с учётом остатков — от прихода до списания.',
+          imageAlt: 'Каталог сайта Nomad Flowers',
+          url: 'https://nomadflowers.kz',
+        },
+        {
+          title: 'AZV Motors',
+          kind: 'app',
+          category: 'Мобильное приложение · Каршеринг',
+          text: 'Приложение премиального каршеринга: живая карта машин, аренда поминутно, почасово и посуточно, фотоосмотр, кошелёк и вход по коду из SMS. 43 экрана за 4 месяца.',
+          imageAlt: 'Экраны приложения AZV Motors',
+        },
+        {
+          title: 'Save Tuba',
+          kind: 'site',
+          category: 'EdTech · Игра и веб-платформа',
+          text: 'Образовательная игра, которая учит детей 8–11 лет заботе о природе, и веб-платформа к ней: единый вход, роли и конструктор форм. На казахском, русском и английском.',
+          imageAlt: 'Сайт Save Tuba',
+          url: 'https://savetuba.com',
+        },
+        {
+          title: 'Tazala',
+          kind: 'app',
+          category: 'iOS-приложение · Утилита',
+          text: 'Чистит галерею свайпами: удалить влево, оставить вправо. Находит дубли, разбирает фото по месяцам, показывает, что занимает память, и объединяет контакты. Всё на устройстве, без облака.',
+          imageAlt: 'Экраны приложения Tazala',
         },
       ],
     },
@@ -339,6 +374,7 @@ export const ui: Record<Lang, Dictionary> = {
       items: [
         {
           title: 'REEMAX',
+          kind: 'site',
           category: 'Catalogue site · B2B',
           text: 'A website for a Kazakhstani maker of work gloves: a catalogue of 28 models with selection by working conditions, certificates and a one-click price request. Equally easy on a phone and on a desktop.',
           image: '/assets/cases/reemax-desktop.jpg',
@@ -348,10 +384,41 @@ export const ui: Record<Lang, Dictionary> = {
         },
         {
           title: 'RestApp',
+          kind: 'app',
           category: 'Mobile app · UX/UI',
           text: 'One platform for service and leisure: restaurants, hotels and services in a single app. We designed the interface and visual style, from the launch screen to sign-in and sign-up.',
           image: '/assets/cases/restapp-phones.png',
           imageAlt: 'RestApp app screens',
+        },
+        {
+          title: 'Nomad Flowers',
+          kind: 'site',
+          category: 'Wholesale storefront · B2B',
+          text: 'Wholesale fresh flowers for florists and shops: a catalogue per city, cart reservation and invoices at a fixed price. Plus an admin panel for five cities with stock tracking, from arrival to write-off.',
+          imageAlt: 'Nomad Flowers website catalogue',
+          url: 'https://nomadflowers.kz',
+        },
+        {
+          title: 'AZV Motors',
+          kind: 'app',
+          category: 'Mobile app · Car sharing',
+          text: 'A premium car-sharing app: a live map of cars, rental by the minute, hour or day, photo inspection, a wallet and SMS-code sign-in. 43 screens in 4 months.',
+          imageAlt: 'AZV Motors app screens',
+        },
+        {
+          title: 'Save Tuba',
+          kind: 'site',
+          category: 'EdTech · Game and web platform',
+          text: 'An educational game that teaches children aged 8–11 to care for nature, and the web platform behind it: single sign-on, roles and a form builder. In Kazakh, Russian and English.',
+          imageAlt: 'Save Tuba website',
+          url: 'https://savetuba.com',
+        },
+        {
+          title: 'Tazala',
+          kind: 'app',
+          category: 'iOS app · Utility',
+          text: 'Cleans up your photo library with swipes: left to delete, right to keep. Finds duplicates, sorts photos by month, shows what eats storage and merges contacts. All on device, no cloud.',
+          imageAlt: 'Tazala app screens',
         },
       ],
     },
@@ -513,6 +580,7 @@ export const ui: Record<Lang, Dictionary> = {
       items: [
         {
           title: 'REEMAX',
+          kind: 'site',
           category: 'Каталог-сайт · B2B',
           text: 'Жұмыс қолғаптарын шығаратын қазақстандық өндірушінің сайты: жұмыс жағдайы бойынша таңдауы бар 28 модельден тұратын каталог, сертификаттар және бір басумен прайс сұрау. Телефоннан да, компьютерден де бірдей ыңғайлы.',
           image: '/assets/cases/reemax-desktop.jpg',
@@ -522,10 +590,41 @@ export const ui: Record<Lang, Dictionary> = {
         },
         {
           title: 'RestApp',
+          kind: 'app',
           category: 'Мобильді қосымша · UX/UI',
           text: 'Қызмет пен демалысқа арналған бірыңғай платформа: мейрамханалар, қонақүйлер мен қызметтер бір қосымшада. Іске қосу экранынан кіру мен тіркелуге дейін интерфейс пен визуалды стильді жобаладық.',
           image: '/assets/cases/restapp-phones.png',
           imageAlt: 'RestApp қосымшасының экрандары',
+        },
+        {
+          title: 'Nomad Flowers',
+          kind: 'site',
+          category: 'Көтерме витрина · B2B',
+          text: 'Флористер мен дүкендерге арналған балғын гүлдердің көтерме жеткізілімі: қалаға арналған каталог, себетті брондау және бағасы бекітілген жүкқұжаттар. Сондай-ақ бес қалаға арналған, қалдықты кірістен есептен шығаруға дейін есептейтін әкімші панелі.',
+          imageAlt: 'Nomad Flowers сайтының каталогы',
+          url: 'https://nomadflowers.kz',
+        },
+        {
+          title: 'AZV Motors',
+          kind: 'app',
+          category: 'Мобильді қосымша · Каршеринг',
+          text: 'Премиум каршеринг қосымшасы: көліктердің тірі картасы, минуттық, сағаттық және тәуліктік жалға алу, фотоқарау, әмиян және SMS-кодпен кіру. 4 айда 43 экран.',
+          imageAlt: 'AZV Motors қосымшасының экрандары',
+        },
+        {
+          title: 'Save Tuba',
+          kind: 'site',
+          category: 'EdTech · Ойын және веб-платформа',
+          text: '8–11 жастағы балаларды табиғатқа қамқорлыққа үйрететін білім беру ойыны және оның веб-платформасы: бірыңғай кіру, рөлдер және форма құрастырушы. Қазақ, орыс және ағылшын тілдерінде.',
+          imageAlt: 'Save Tuba сайты',
+          url: 'https://savetuba.com',
+        },
+        {
+          title: 'Tazala',
+          kind: 'app',
+          category: 'iOS қосымшасы · Утилита',
+          text: 'Галереяны свайппен тазалайды: солға — жою, оңға — қалдыру. Көшірмелерді табады, суреттерді ай бойынша сұрыптайды, жадты не алып жатқанын көрсетеді және контактілерді біріктіреді. Бәрі құрылғыда, бұлтсыз.',
+          imageAlt: 'Tazala қосымшасының экрандары',
         },
       ],
     },

@@ -50,14 +50,22 @@ test.describe('Home page — structure', () => {
     await expect(section.locator('.sd')).toHaveCount(7);
   });
 
-  test('cases: REEMAX and RestApp cards with mock previews', async ({ page }) => {
+  test('cases: six portfolio cards with mock previews and live links', async ({ page }) => {
     const section = page.locator('#cases');
     await expect(section.getByRole('heading', { name: 'Наши работы' })).toBeVisible();
-    await expect(section.locator('[data-case]')).toHaveCount(2);
-    await expect(section.getByRole('heading', { name: 'REEMAX' })).toBeVisible();
-    await expect(section.getByRole('heading', { name: 'RestApp' })).toBeVisible();
-    await expect(section.getByRole('link', { name: /Открыть сайт/ })).toHaveAttribute('href', 'https://reemax.kz');
-    await expect(section.getByRole('link', { name: /Открыть сайт/ })).toHaveAttribute('rel', 'noopener');
+    await expect(section.locator('[data-case]')).toHaveCount(6);
+    for (const name of ['REEMAX', 'RestApp', 'Nomad Flowers', 'AZV Motors', 'Save Tuba', 'Tazala']) {
+      await expect(section.getByRole('heading', { name, exact: true })).toBeVisible();
+    }
+    const visit = section.getByRole('link', { name: /Открыть сайт/ });
+    await expect(visit).toHaveCount(3);
+    await expect(visit.nth(0)).toHaveAttribute('href', 'https://reemax.kz');
+    await expect(visit.nth(1)).toHaveAttribute('href', 'https://nomadflowers.kz');
+    await expect(visit.nth(2)).toHaveAttribute('href', 'https://savetuba.com');
+    for (let i = 0; i < 3; i++) await expect(visit.nth(i)).toHaveAttribute('rel', 'noopener');
+    // sites render a browser mock-up, apps render phones on orange
+    await expect(section.locator('[data-case-kind="site"]')).toHaveCount(3);
+    await expect(section.locator('[data-case-kind="app"]')).toHaveCount(3);
   });
 
   test('process: heading, 6 steps, first active, sticky panel with per-step scenes', async ({ page }) => {

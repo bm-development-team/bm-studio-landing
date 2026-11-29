@@ -24,7 +24,7 @@ const t = useTranslations(lang);
         const Tag = item.url ? 'a' : 'div';
         const linkProps = item.url ? { href: item.url, target: '_blank', rel: 'noopener' } : {};
         return (
-          <article data-case data-reveal style={`--reveal-delay: ${(i % 2) * 110}ms`} class="work-card group">
+          <article data-case data-case-kind={item.kind} data-reveal style={`--reveal-delay: ${(i % 2) * 110}ms`} class="work-card group">
             <Tag {...linkProps} data-view class="card block aspect-[4/3] overflow-hidden" tabindex={item.url ? -1 : undefined}>
               <CaseMedia item={item} />
             </Tag>
